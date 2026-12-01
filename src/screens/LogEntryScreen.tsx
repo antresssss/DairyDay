@@ -4,6 +4,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -11,10 +12,10 @@ import {
 } from 'react-native';
 
 import { Card } from '../components/Card';
-import { DateStepper } from '../components/DateStepper';
+import { InlineCalendar } from '../components/InlineCalendar';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { getEntryByDate, getLatestRate, upsertShift } from '../db';
-import { addDays, formatLedgerDate, todayISO } from '../format';
+import { todayISO } from '../format';
 import { colors } from '../theme';
 import type { RootStackParamList } from '../types';
 
@@ -78,42 +79,38 @@ export function LogEntryScreen({ navigation, route }: Props) {
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <Text style={styles.title}>Log {shiftLabel} Milk</Text>
-      <DateStepper
-        label="Date"
-        value={formatLedgerDate(date)}
-        onPrev={() => setDate((current) => addDays(current, -1))}
-        onNext={() => setDate((current) => addDays(current, 1))}
-        nextDisabled={date >= today}
-      />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <Text style={styles.title}>Log {shiftLabel} Milk</Text>
+        <InlineCalendar label="Date" value={date} maxDate={today} onChange={setDate} />
 
-      <Card style={styles.form}>
-        <Text style={styles.label}>Litres</Text>
-        <TextInput
-          keyboardType="decimal-pad"
-          onChangeText={setLitres}
-          placeholder="e.g. 100"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
-          value={litres}
-        />
-        <Text style={styles.label}>Rate (Rs. per litre)</Text>
-        <TextInput
-          keyboardType="decimal-pad"
-          onChangeText={setRate}
-          placeholder="e.g. 60"
-          placeholderTextColor={colors.muted}
-          style={styles.input}
-          value={rate}
-        />
-      </Card>
+        <Card style={styles.form}>
+          <Text style={styles.label}>Litres</Text>
+          <TextInput
+            keyboardType="decimal-pad"
+            onChangeText={setLitres}
+            placeholder="e.g. 100"
+            placeholderTextColor={colors.muted}
+            style={styles.input}
+            value={litres}
+          />
+          <Text style={styles.label}>Rate (Rs. per litre)</Text>
+          <TextInput
+            keyboardType="decimal-pad"
+            onChangeText={setRate}
+            placeholder="e.g. 60"
+            placeholderTextColor={colors.muted}
+            style={styles.input}
+            value={rate}
+          />
+        </Card>
 
-      <PrimaryButton
-        loading={saving}
-        onPress={onSave}
-        title={`Save ${shiftLabel} entry`}
-        variant={shift === 'afternoon' ? 'evening' : 'primary'}
-      />
+        <PrimaryButton
+          loading={saving}
+          onPress={onSave}
+          title={`Save ${shiftLabel} entry`}
+          variant={shift === 'afternoon' ? 'evening' : 'primary'}
+        />
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -122,6 +119,8 @@ const styles = StyleSheet.create({
   screen: {
     backgroundColor: colors.bg,
     flex: 1,
+  },
+  content: {
     gap: 16,
     padding: 20,
   },
